@@ -35,8 +35,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `telgrm/test/` = **테스트 환경**이다. 새 기능(공통 메뉴, 공지사항·연습노트 게시판, 회비현황 로그인)을 여기서 먼저 검증한다. **정식 전환은 별도 전환 커밋**으로 한다(기존 `telgrm/notice.html` 등을 교체·연결하는 작업을 이 커밋에서 하지 않는다).
 - 테스트 페이지는 `noindex`이고 상단에 "🧪 테스트 페이지 — 단원 공지는 여기" 띠(기존 `notice.html` 링크)가 있다. 기존 페이지에서 테스트 페이지로 링크하지 않는다.
 - 테스트 환경 작업 중에는 기존 `telgrm/notice.html`, `telgrm/tracks.html`, 기존 data 파일(`tracks.json`, `notes.json`, `schedule.json` 등)을 수정하지 않는다. 테스트 연습노트의 "🎧 음원" 탭은 `../tracks.html`로 링크만 건다.
-- 페이지: `notice.html`(공지사항. "📌 고정 공지" 카드는 자리만 있고 정식 전환 때 기존 내용을 채운다), `notes.html`(연습노트), `dues.html`(회비현황, 로그인). 데이터 경로는 `telgrm/test/` 기준 `../../data/`이다.
-- **공통 파일(페이지별 독립 스타일 원칙의 예외)**: `assets/site-nav.js`·`site-nav.css`(상단 공통 메뉴. `<script src="assets/site-nav.js" data-current="notice|notes|dues">`로 현재 탭 지정)와 `assets/board.js`·`board.css`(게시판 목록·검색·상세). 그 밖의 스타일은 페이지별 인라인이다.
+- 페이지: `notice.html`(공지사항. "📌 고정 공지" 카드는 자리만 있고 정식 전환 때 기존 내용을 채운다), `notes.html`(연습노트), `dues.html`(회비현황, 로그인), `letters.html`(편지·영상), `ideas.html`(공연 의견). 데이터 경로는 `telgrm/test/` 기준 `../../data/`이다.
+- **공통 파일(페이지별 독립 스타일 원칙의 예외)**: `assets/site-nav.js`·`site-nav.css`(상단 공통 메뉴. `<script src="assets/site-nav.js" data-current="notice|notes|letters|ideas|dues">`로 현재 탭 지정)와 `assets/board.js`·`board.css`(게시판 목록·검색·상세), `assets/community.js`·`community.css`(편지·영상 / 공연 의견 카드 목록·필터·드라이브 미리보기). 그 밖의 스타일은 페이지별 인라인이다.
+
+### 편지·영상 / 공연 의견 (`letters.html`, `ideas.html`)
+
+- **공개 페이지(로그인 없음).** 텔레그램 로그인은 회비현황에만 쓴다. 접수는 구글 폼 링크(`formUrl`)로만 하고 페이지에는 입력 폼을 두지 않는다.
+- `data/letters.json`, `data/ideas.json` — **직접 수정하는 설정+예시 파일.** `formUrl`(구글 폼 주소. 비면 "접수 폼 연결 준비 중"), `sheetCsvUrl`(구글 시트 "웹에 게시 → CSV" 주소. 비면 `samples`의 `[예시]` 카드로 미리 보기), `samples`(예시 카드). 실제 시트로 전환할 때 바꾸는 곳은 `sheetCsvUrl` 한 줄이다. 시트를 못 읽으면 예시 카드 + 안내를 보여 준다.
+- 표시 규칙: 최신순 정렬, `letters`는 전체/편지/영상, `ideas`는 전체/무대·연출/곡·레퍼토리/홍보·기타 필터. 모든 글자는 `esc()`로 이스케이프하고 URL은 http(s)만 링크로 만든다. 드라이브 링크는 파일 ID만 뽑아 누를 때 `/preview` iframe을 만들어(모바일에서 iframe을 미리 불러오지 않는다) 재생하고 "드라이브에서 열기" 링크를 둔다.
+- 시트 열 이름·폼 질문 규격과 연결 절차는 `docs/google-form-setup-guide.md`.
+- **시트 "웹에 게시" CSV는 시트 전체가 공개된다.** 전화번호·이메일 같은 개인정보 열을 두지 않는다. 예시·공지 글에 단원 실명을 쓰지 않는다.
 
 ### 게시판 (공지·연습노트)
 

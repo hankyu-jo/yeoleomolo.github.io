@@ -7,7 +7,12 @@
 .sn-in{max-width:720px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
 .sn-brand{display:flex;align-items:center;gap:8px;padding:8px 0 0;font-weight:800;font-size:15px;color:#2b2622;text-decoration:none}
 .sn-brand img{width:24px;height:24px;border-radius:6px}
-.sn-tabs{display:flex}
-.sn-tab{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;
+/* 탭이 5개가 되어 좁은 화면에서는 가로 스크롤로 흘리고, 넓은 화면에서는 꽉 채운다 */
+.sn-tabs{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sn-tabs::-webkit-scrollbar{display:none}
+.sn-tab{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;
   font-size:15px;font-weight:700;color:#7a7068;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
 .sn-tab[aria-current="page"]{color:#8a3b2e;border-bottom-color:#8a3b2e}
+@media (max-width:480px){
+  .sn-tab{font-size:13px;padding:0 5px;letter-spacing:-.02em}
+}

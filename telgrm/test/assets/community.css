@@ -1,0 +1,43 @@
+/* 편지·영상 / 공연 의견 공통 스타일 — 테스트 환경 */
+.cm-state{color:#7a7068;font-size:14px;padding:14px 0;margin:0}
+.cm-empty{padding:20px 12px;text-align:center;background:#fffdf9;border:1px dashed #d9cfc2;border-radius:14px}
+.cm-err{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.cm-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 16px;font:inherit;font-size:16px;font-weight:800;color:#fff;background:#8a3b2e;border:0;border-radius:12px;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cm-btn:active{opacity:.85}
+.cm-btn-off{background:#efe7dc;color:#7a7068;cursor:default}
+.cm-btn-retry{width:auto;min-height:44px;padding:0 18px;font-size:14px;background:#f3e3dc;color:#8a3b2e}
+.cm-cta{background:#fffdf9;border:1px solid #e6ddd1;border-radius:14px;padding:16px 16px 14px;margin-bottom:12px}
+.cm-cta h2{font-size:17px;font-weight:800;margin:0 0 6px;line-height:1.4}
+.cm-cta p{margin:0 0 12px;font-size:14px;line-height:1.6;color:#3a332e;overflow-wrap:anywhere}
+.cm-cta strong{color:#8a3b2e}
+.cm-cta .cm-hint{margin:8px 0 0;font-size:13px;color:#7a7068}
+.cm-note{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#f3e3dc;color:#5c3a30;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.cm-note-warn{background:#fdf0d5;color:#6b4a12}
+.cm-note strong{font-weight:800}
+.cm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.cm-chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;font:inherit;font-size:14px;font-weight:700;color:#7a7068;background:#fffdf9;border:1px solid #e6ddd1;border-radius:999px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.cm-chip[aria-pressed="true"]{background:#8a3b2e;border-color:#8a3b2e;color:#fff}
+.cm-count{font-size:12px;font-weight:700;opacity:.75}
+.cm-list{display:grid;gap:12px}
+.cm-card{background:#fffdf9;border:1px solid #e6ddd1;border-radius:14px;padding:14px 16px 16px;min-width:0}
+.cm-card-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.cm-badge{display:inline-flex;align-items:center;font-size:12px;font-weight:800;line-height:1.5;color:#8a3b2e;background:#f3e3dc;border-radius:999px;padding:3px 9px}
+.cm-badge-video{background:#2b2622;color:#fffdf9}
+.cm-sample{font-size:11px;font-weight:800;line-height:1.5;color:#7a7068;border:1px solid #d9cfc2;border-radius:6px;padding:1px 6px}
+.cm-date{margin-left:auto;font-size:12px;color:#7a7068;white-space:nowrap}
+.cm-title{font-size:17px;font-weight:800;line-height:1.4;margin:0 0 2px;overflow-wrap:anywhere}
+.cm-by{font-size:13px;color:#7a7068;margin:0 0 8px;overflow-wrap:anywhere}
+.cm-body{font-size:15px;line-height:1.7;margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:#2b2622}
+.cm-body a{color:#8a3b2e}
+.cm-video{position:relative;aspect-ratio:16/9;background:#2b2622;border-radius:12px;overflow:hidden;margin-top:6px}
+.cm-video-btn{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0;background:linear-gradient(135deg,#3a322c,#231f1c);color:#fffdf9;border:0;font:inherit;font-size:15px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cm-play{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#8a3b2e;color:#fff;font-size:20px;padding-left:3px}
+.cm-video-msg{aspect-ratio:auto;background:#f7f3ec;border:1px dashed #d9cfc2}
+.cm-video-msg p{margin:0;padding:14px;font-size:13px;line-height:1.6;color:#7a7068}
+.cm-frame{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cm-video-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cm-linkbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:13px;font-weight:700;color:#8a3b2e;background:#f3e3dc;border-radius:10px;text-decoration:none}
+.cm-linkbtn[aria-disabled="true"]{color:#a59a90;background:#f1ece4;cursor:default}
+@media (min-width:600px){
+  .cm-list{grid-template-columns:1fr 1fr;align-items:start}
+}

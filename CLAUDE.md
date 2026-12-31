@@ -40,11 +40,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### 편지·영상 / 공연 의견 (`letters.html`, `ideas.html`)
 
-- **공개 페이지(로그인 없음).** 텔레그램 로그인은 회비현황에만 쓴다. 접수는 구글 폼 링크(`formUrl`)로만 하고 페이지에는 입력 폼을 두지 않는다.
-- `data/letters.json`, `data/ideas.json` — **직접 수정하는 설정+예시 파일.** `formUrl`(구글 폼 주소. 비면 "접수 폼 연결 준비 중"), `sheetCsvUrl`(구글 시트 "웹에 게시 → CSV" 주소. 비면 `samples`의 `[예시]` 카드로 미리 보기), `samples`(예시 카드). 실제 시트로 전환할 때 바꾸는 곳은 `sheetCsvUrl` 한 줄이다. 시트를 못 읽으면 예시 카드 + 안내를 보여 준다.
+- **공개 페이지(로그인 없음).** 텔레그램 로그인은 회비현황에만 쓴다. 접수 방법은 페이지마다 다르다: `letters.html`(편지·영상)은 **무로그인 Apps Script 웹앱**(`docs/apps-script-letters-upload.gs`)에 폼으로 직접 업로드(파일은 지정 드라이브 폴더, 접수 줄은 구글 시트), `ideas.html`(공연 의견)은 **구글 폼 링크**(`formUrl`). 구글 폼은 파일 업로드 질문이 있을 때만 로그인을 요구하므로 의견 폼에는 파일 질문을 두지 않는다.
+- `data/letters.json` — **직접 수정하는 설정+예시 파일.** `uploadEndpoint`(Apps Script 웹앱 주소. 비면 폼은 펼쳐 볼 수만 있고 `[올리기]`가 꺼진 채 "업로드 스크립트 연결 준비 중"), `maxFileMb`(기본 35 — 넘는 파일은 제출을 막고 텔레그램 DM 안내), `dmLabel`·`dmUrl`(단무장 텔레그램 DM 링크. `dmUrl`이 비면 문구만), `sheetCsvUrl`(시트 "웹에 게시 → CSV"), `formUrl`(예비·안 씀), `samples`(예시 카드).
+- `data/ideas.json` — **직접 수정하는 설정+예시 파일.** `formUrl`(구글 폼 주소. 비면 "접수 폼 연결 준비 중"), `sheetCsvUrl`, `samples`(예시 카드). 실제 시트로 전환할 때 바꾸는 곳은 `sheetCsvUrl` 한 줄이다. 시트를 못 읽으면 예시 카드 + 안내를 보여 준다.
+- 편지·영상 업로드 폼: 상단 카드의 `✍️ 편지·영상 올리기` 버튼으로 펼친다(처음엔 접힌 상태). 이름·구분(`편지`/`영상`)·제목·편지 내용·영상 파일(`accept="video/*"`). 파일은 Data URL→Base64로 읽어 `Content-Type: text/plain;charset=utf-8` JSON POST(CORS 프리플라이트 회피). 입력 초안은 필터를 눌러 다시 그려도 남는다. `docs/apps-script-letters-upload.gs`가 시트 열 `타임스탬프|이름|구분|제목|편지 내용|영상 파일`에 행을 넣고 파일은 `{yyyyMMdd_HHmm}_{이름}_{원래파일명}`으로 폴더에 저장한다. 웹앱은 **실행 사용자: 나 / 액세스 권한: 모든 사용자**로 배포하고, 업로드 폴더만 링크 공유(보기)한다.
 - 표시 규칙: 최신순 정렬, `letters`는 전체/편지/영상, `ideas`는 전체/무대·연출/곡·레퍼토리/홍보·기타 필터. 모든 글자는 `esc()`로 이스케이프하고 URL은 http(s)만 링크로 만든다. 드라이브 링크는 파일 ID만 뽑아 누를 때 `/preview` iframe을 만들어(모바일에서 iframe을 미리 불러오지 않는다) 재생하고 "드라이브에서 열기" 링크를 둔다.
 - 시트 열 이름·폼 질문 규격과 연결 절차는 `docs/google-form-setup-guide.md`.
-- **시트 "웹에 게시" CSV는 시트 전체가 공개된다.** 전화번호·이메일 같은 개인정보 열을 두지 않는다. 예시·공지 글에 단원 실명을 쓰지 않는다.
+- **시트 "웹에 게시" CSV는 시트 전체가 공개된다.** 전화번호·이메일 같은 개인정보 열을 두지 않는다. 예시·공지 글에 단원 실명을 쓰지 않는다. 행은 스크립트가 추가한다(잠금 뒤 append, 빈 시트면 헤더 자동 생성, `=`로 시작하는 값은 글자로 저장).
 
 ### 게시판 (공지·연습노트)
 

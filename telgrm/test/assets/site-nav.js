@@ -15,7 +15,7 @@
   var nav = document.createElement('nav');
   nav.className = 'sn';
   nav.setAttribute('aria-label', '사이트 메뉴');
-  var h = '<div class="sn-in"><a class="sn-brand" href="notice.html"><img src="../logo.png" alt="">여러모로</a><div class="sn-tabs">';
+  var h = '<div class="sn-in"><a class="sn-brand" href="notice.html" aria-label="여러모로"><img src="../logo.png" alt="여러모로"></a><div class="sn-tabs">';
   tabs.forEach(function (t) {
     h += '<a class="sn-tab" href="' + t[2] + '"' + (t[0] === cur ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
   });

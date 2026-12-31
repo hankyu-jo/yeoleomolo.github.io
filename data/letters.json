@@ -1,6 +1,10 @@
 {
-  "formUrl": "",
+  "uploadEndpoint": "",
+  "maxFileMb": 35,
+  "dmLabel": "단무장 텔레그램 DM",
+  "dmUrl": "",
   "sheetCsvUrl": "",
+  "formUrl": "",
   "samples": [
     {
       "date": "2026-12-29T21:10:00+09:00",

@@ -206,23 +206,96 @@
       return items.filter(function (x) { return groupOf(x) === v; }).length;
     }
 
+    // ---- 편지·영상 무로그인 업로드 폼 (Apps Script 웹앱) ----
+    // 필터를 눌러 다시 그려도 입력하던 내용이 남도록 초안을 여기에 둔다.
+    var upload = { open: false, name: "", kind: "letter", title: "", body: "", file: null, msg: "", msgKind: "", msgUrl: "", busy: false };
+    var KIND_HINT = {
+      letter: "편지는 글로 남겨 주세요. 영상은 아래에 파일을 올려 주세요.",
+      video: "영상은 아래에 파일을 올려 주세요. 큰 영상은 텔레그램 DM으로 직접 보내 주세요."
+    };
+    function maxFileMb() {
+      var n = Number(cfg && cfg.maxFileMb);
+      return n > 0 ? n : 35;
+    }
+    function uploadReady() { return !!safeHttp(cfg && cfg.uploadEndpoint); }
+    function fmtMb(bytes) {
+      var mb = bytes / (1024 * 1024);
+      return (mb >= 1 ? mb.toFixed(1) : mb.toFixed(2)) + "MB";
+    }
+    function isOverMax(f) { return !!(f && f.size > maxFileMb() * 1024 * 1024); }
+    function fileInfoText(f) {
+      if (!f) return "";
+      var s = "선택한 파일: " + f.name + " (" + fmtMb(f.size) + ")";
+      if (isOverMax(f)) s += " — " + maxFileMb() + "MB를 넘어요. 단무장님께 텔레그램 DM으로 직접 보내 주세요.";
+      return s;
+    }
+    function dmBoxHtml() {
+      var dmUrl = safeHttp(cfg && cfg.dmUrl);
+      var label = (cfg && cfg.dmLabel) || "단무장 텔레그램 DM";
+      var h = '<div class="cm-dm' + (isOverMax(upload.file) ? ' cm-dm-warn' : '') + '" id="cm-dm-box">' +
+        '<p class="cm-dm-text">용량이 큰 영상(' + maxFileMb() + 'MB 초과)은 단무장님께 텔레그램 DM으로 직접 보내 주세요.</p>';
+      if (dmUrl) h += '<a class="cm-dm-link" href="' + esc(dmUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + ' ↗</a>';
+      return h + '</div>';
+    }
+    function msgHtml() {
+      if (!upload.msg) return "";
+      var h = esc(upload.msg);
+      var u = safeHttp(upload.msgUrl);
+      if (u) h += ' <a class="cm-msg-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">올린 파일 보기 ↗</a>';
+      return h;
+    }
+    function uploadFormHtml() {
+      var isVideo = upload.kind === "video";
+      var ready = uploadReady();
+      var busy = upload.busy;
+      var dis = busy ? " disabled" : "";
+      var over = isOverMax(upload.file);
+      var h = '<form class="cm-form" id="cm-upload-form" novalidate' + (upload.open ? "" : " hidden") + '>';
+      h += '<div class="cm-field">' +
+        '<label for="cm-name">이름 <span class="cm-req">필수</span></label>' +
+        '<input id="cm-name" name="name" type="text" maxlength="40" autocomplete="name" placeholder="예: 소프라노 단원" value="' + esc(upload.name) + '"' + dis + '>' +
+        '<p class="cm-help">게시판에 그대로 표시돼요. 필명도 괜찮아요.</p></div>';
+      h += '<fieldset class="cm-field cm-kind"><legend>구분 <span class="cm-req">필수</span></legend>' +
+        '<div class="cm-radios">' +
+        '<label class="cm-radio' + (!isVideo ? ' cm-radio-on' : '') + '"><input type="radio" name="cm-kind" value="letter"' + (!isVideo ? ' checked' : '') + dis + '><span>✉️ 편지</span></label>' +
+        '<label class="cm-radio' + (isVideo ? ' cm-radio-on' : '') + '"><input type="radio" name="cm-kind" value="video"' + (isVideo ? ' checked' : '') + dis + '><span>🎬 영상</span></label>' +
+        '</div>' +
+        '<p class="cm-help" id="cm-kind-hint">' + KIND_HINT[isVideo ? "video" : "letter"] + '</p></fieldset>';
+      h += '<div class="cm-field">' +
+        '<label for="cm-title">제목 <span class="cm-req">필수</span></label>' +
+        '<input id="cm-title" name="title" type="text" maxlength="120" placeholder="짧게 한 줄로 적어 주세요" value="' + esc(upload.title) + '"' + dis + '>' +
+        '<p class="cm-help">카드 제목이 돼요. 짧게 한 줄로 적어 주세요.</p></div>';
+      h += '<div class="cm-field">' +
+        '<label for="cm-body">편지 내용 <span class="cm-tag' + (isVideo ? '' : ' cm-tag-req') + '" id="cm-body-tag">' + (isVideo ? '선택' : '필수') + '</span></label>' +
+        '<textarea id="cm-body" name="body" rows="5" maxlength="5000" placeholder="' + (isVideo ? '영상 소개를 적어 주세요. (선택)' : '편지 내용을 적어 주세요.') + '"' + dis + '>' + esc(upload.body) + '</textarea>' +
+        '<p class="cm-help" id="cm-body-hint">' + (isVideo ? '영상이면 짧은 소개를 적어도 좋아요. (선택)' : '편지는 여기에 써 주세요.') + '</p></div>';
+      h += '<div class="cm-field cm-file-field' + (isVideo ? ' cm-file-hl' : '') + '" id="cm-file-field">' +
+        '<label for="cm-file">영상 파일 <span class="cm-tag' + (isVideo ? ' cm-tag-req' : '') + '" id="cm-file-tag">' + (isVideo ? '필수' : '선택') + '</span></label>' +
+        '<input id="cm-file" name="file" type="file" accept="video/*"' + (over ? ' class="cm-file-over"' : '') + dis + '>' +
+        '<p class="cm-fileinfo' + (over ? ' cm-file-warn' : '') + '" id="cm-file-info" role="status"' + (upload.file ? '' : ' hidden') + '>' + esc(fileInfoText(upload.file)) + '</p>' +
+        dmBoxHtml() + '</div>';
+      h += '<div class="cm-hp" aria-hidden="true"><label for="cm-website">웹사이트</label><input id="cm-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>';
+      h += '<p class="cm-form-msg' + (upload.msgKind ? ' cm-msg-' + upload.msgKind : '') + '" id="cm-form-msg" role="status" aria-live="polite">' + msgHtml() + '</p>';
+      h += '<button type="submit" class="cm-btn' + (ready && !busy ? '' : ' cm-btn-off') + '" id="cm-submit"' + (busy || !ready ? ' disabled' : '') + '>' + (busy ? '올리는 중…' : '올리기') + '</button>';
+      h += ready
+        ? '<p class="cm-hint">올린 내용은 확인 뒤 이 페이지 카드로 보여요. (보통 1~2분)</p>'
+        : '<p class="cm-hint" id="cm-upload-prep" role="status">업로드 스크립트 연결 준비 중 — 관리자가 웹앱 주소를 연결하면 바로 올릴 수 있어요.</p>';
+      return h + '</form>';
+    }
+
     // ---- 화면 조각 ----
     var CONCERT = "제3회 정기공연(2027-02-24)";
     function ctaHtml() {
       var url = safeHttp(cfg && cfg.formUrl);
       var h, label;
       if (kind === "letters") {
-        label = "편지·영상 남기기";
-        h = '<section class="cm-cta" aria-label="편지·영상 남기기"><h2>✍️ 편지·영상 남기기</h2>' +
-          '<p>' + CONCERT + ' 연출에 쓸 <strong>편지글</strong>과 <strong>클립 영상</strong>을 모아요. 편지는 글로, 영상은 짧은 소개와 함께 파일로 올려 주세요.</p>';
-        if (url) {
-          h += '<a class="cm-btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + label + ' ↗</a>' +
-            '<p class="cm-hint">영상 파일 업로드는 구글 계정 로그인이 필요해요.</p>';
-        } else {
-          h += '<div class="cm-btn cm-btn-off" role="status">접수 폼 연결 준비 중</div>' +
-            '<p class="cm-hint">구글 폼 주소를 연결하면 이 자리에 접수 버튼이 나타나요.</p>';
-        }
-        return h + '</section>';
+        return '<section class="cm-cta cm-cta-upload" aria-label="편지·영상 올리기">' +
+          '<h2>✍️ 편지·영상 남기기</h2>' +
+          '<p>' + CONCERT + ' 연출에 쓸 <strong>편지글</strong>과 <strong>클립 영상</strong>을 모아요. <strong>로그인 없이</strong> 아래 버튼을 눌러 바로 올릴 수 있어요.</p>' +
+          '<button type="button" class="cm-btn cm-upload-toggle" id="cm-upload-toggle" aria-expanded="' + (upload.open ? "true" : "false") + '" aria-controls="cm-upload-form">' +
+          (upload.open ? '폼 접기 ▴' : '✍️ 편지·영상 올리기') + '</button>' +
+          uploadFormHtml() +
+          '</section>';
       }
       label = "의견 남기기";
       h = '<section class="cm-cta" aria-label="공연 의견 남기기"><h2>💡 공연 의견 남기기</h2>' +
@@ -238,7 +311,9 @@
     }
     function noticeHtml() {
       if (loadNotice) return '<p class="cm-note cm-note-warn" role="status">' + esc(loadNotice) + '</p>';
-      if (mode === "sample") return '<p class="cm-note" role="status">지금은 <strong>예시</strong> 카드로 화면을 미리 보는 중이에요. 구글 폼과 시트를 연결하면 실제 접수 내용이 여기에 표시돼요.</p>';
+      if (mode === "sample") return '<p class="cm-note" role="status">지금은 <strong>예시</strong> 카드로 화면을 미리 보는 중이에요. ' +
+        (kind === "letters" ? "업로드 스크립트와 시트를 연결하면" : "구글 폼과 시트를 연결하면") +
+        ' 실제 접수 내용이 여기에 표시돼요.</p>';
       return "";
     }
     function chipsHtml() {
@@ -328,6 +403,159 @@
           box.innerHTML = "";
           box.appendChild(frame);
         });
+      });
+      var tog = root.querySelector("#cm-upload-toggle");
+      if (tog) {
+        tog.addEventListener("click", function () {
+          upload.open = !upload.open;
+          render();
+          var f = root.querySelector(upload.open ? "#cm-name" : "#cm-upload-toggle");
+          if (f) { try { f.focus(); } catch (e) {} }
+        });
+      }
+      var form = root.querySelector("#cm-upload-form");
+      if (form) {
+        var nameEl = form.querySelector("#cm-name");
+        var titleEl = form.querySelector("#cm-title");
+        var bodyEl = form.querySelector("#cm-body");
+        var fileEl = form.querySelector("#cm-file");
+        var clearErr = function () { if (upload.msgKind === "err") setFormMsg(""); };
+        if (nameEl) nameEl.addEventListener("input", function () { upload.name = nameEl.value; clearErr(); });
+        if (titleEl) titleEl.addEventListener("input", function () { upload.title = titleEl.value; clearErr(); });
+        if (bodyEl) bodyEl.addEventListener("input", function () { upload.body = bodyEl.value; clearErr(); });
+        [].forEach.call(form.querySelectorAll('input[name="cm-kind"]'), function (r) {
+          r.addEventListener("change", function () {
+            if (!r.checked) return;
+            upload.kind = r.value === "video" ? "video" : "letter";
+            if (upload.msgKind === "err") setFormMsg("");
+            syncKindUi();
+          });
+        });
+        if (fileEl) fileEl.addEventListener("change", function () {
+          upload.file = (fileEl.files && fileEl.files[0]) ? fileEl.files[0] : null;
+          if (upload.msgKind === "err") setFormMsg("");
+          syncFileUi();
+        });
+        form.addEventListener("submit", function (ev) { ev.preventDefault(); submitUpload(); });
+      }
+    }
+
+    // ---- 업로드 폼: 상태 표시·입력 보조 ----
+    function setFormMsg(text, kind, url) {
+      upload.msg = text || "";
+      upload.msgKind = kind || "";
+      upload.msgUrl = url || "";
+      var el = root.querySelector("#cm-form-msg");
+      if (el) {
+        el.className = "cm-form-msg" + (upload.msgKind ? " cm-msg-" + upload.msgKind : "");
+        el.innerHTML = msgHtml();
+      }
+    }
+    function syncKindUi() {
+      var form = root.querySelector("#cm-upload-form"); if (!form) return;
+      var isVideo = upload.kind === "video";
+      [].forEach.call(form.querySelectorAll(".cm-radio"), function (lb) {
+        var input = lb.querySelector("input");
+        lb.classList.toggle("cm-radio-on", !!(input && input.checked));
+      });
+      var ff = form.querySelector("#cm-file-field"); if (ff) ff.classList.toggle("cm-file-hl", isVideo);
+      var ft = form.querySelector("#cm-file-tag");
+      if (ft) { ft.textContent = isVideo ? "필수" : "선택"; ft.classList.toggle("cm-tag-req", isVideo); }
+      var bt = form.querySelector("#cm-body-tag");
+      if (bt) { bt.textContent = isVideo ? "선택" : "필수"; bt.classList.toggle("cm-tag-req", !isVideo); }
+      var kh = form.querySelector("#cm-kind-hint"); if (kh) kh.textContent = KIND_HINT[isVideo ? "video" : "letter"];
+      var bh = form.querySelector("#cm-body-hint"); if (bh) bh.textContent = isVideo ? "영상이면 짧은 소개를 적어도 좋아요. (선택)" : "편지는 여기에 써 주세요.";
+      var be = form.querySelector("#cm-body"); if (be) be.placeholder = isVideo ? "영상 소개를 적어 주세요. (선택)" : "편지 내용을 적어 주세요.";
+    }
+    function syncFileUi() {
+      var form = root.querySelector("#cm-upload-form"); if (!form) return;
+      var f = upload.file, over = isOverMax(f);
+      var info = form.querySelector("#cm-file-info");
+      if (info) {
+        if (f) { info.hidden = false; info.textContent = fileInfoText(f); }
+        else { info.hidden = true; info.textContent = ""; }
+        info.classList.toggle("cm-file-warn", over);
+      }
+      var box = form.querySelector("#cm-dm-box"); if (box) box.classList.toggle("cm-dm-warn", over);
+      var fe = form.querySelector("#cm-file"); if (fe) fe.classList.toggle("cm-file-over", over);
+    }
+    function syncBusyUi(busy) {
+      var form = root.querySelector("#cm-upload-form"); if (!form) return;
+      var btn = form.querySelector("#cm-submit");
+      if (btn) {
+        btn.disabled = !!busy || !uploadReady();
+        btn.textContent = busy ? "올리는 중…" : "올리기";
+        btn.classList.toggle("cm-btn-off", !!busy || !uploadReady());
+      }
+      [].forEach.call(form.querySelectorAll("input, textarea"), function (el) { if (el.id !== "cm-website") el.disabled = !!busy; });
+    }
+    function readAsBase64(file) {
+      return new Promise(function (resolve, reject) {
+        var fr = new FileReader();
+        fr.onload = function () {
+          var s = String(fr.result || "");
+          var i = s.indexOf(",");
+          resolve(i >= 0 ? s.slice(i + 1) : s);
+        };
+        fr.onerror = function () { reject(new Error("read error")); };
+        fr.readAsDataURL(file);
+      });
+    }
+    function submitUpload() {
+      if (upload.busy) return;
+      var form = root.querySelector("#cm-upload-form"); if (!form) return;
+      var name = String(upload.name || "").trim();
+      var title = String(upload.title || "").trim();
+      var body = String(upload.body || "").trim();
+      var isVideo = upload.kind === "video";
+      var f = upload.file;
+      var maxMb = maxFileMb();
+      var err = "", focusEl = "";
+      if (!name) { err = "이름을 입력해 주세요."; focusEl = "#cm-name"; }
+      else if (!title) { err = "제목을 입력해 주세요."; focusEl = "#cm-title"; }
+      else if (!isVideo && !body) { err = "편지 내용을 입력해 주세요. 영상이면 구분에서 ‘영상’을 골라 주세요."; focusEl = "#cm-body"; }
+      else if (isOverMax(f)) { err = "파일이 " + maxMb + "MB를 넘어요. 용량이 큰 영상은 단무장님께 텔레그램 DM으로 직접 보내 주세요."; focusEl = "#cm-file"; }
+      else if (f && f.type && !/^video\//i.test(f.type)) { err = "동영상 파일만 올릴 수 있어요."; focusEl = "#cm-file"; }
+      else if (isVideo && !f) { err = "영상 파일을 선택해 주세요. 큰 영상은 단무장님께 텔레그램 DM으로 직접 보내 주세요."; focusEl = "#cm-file"; }
+      if (err) {
+        setFormMsg(err, "err");
+        var box = root.querySelector("#cm-dm-box");
+        if (focusEl === "#cm-file" && box) box.classList.add("cm-dm-warn");
+        var el = root.querySelector(focusEl);
+        if (el) { try { el.focus(); } catch (e) {} }
+        return;
+      }
+      var endpoint = safeHttp(cfg && cfg.uploadEndpoint);
+      if (!endpoint) { setFormMsg("업로드 스크립트 연결 준비 중이에요.", "err"); return; }
+      upload.busy = true;
+      syncBusyUi(true);
+      setFormMsg(f ? "영상(" + fmtMb(f.size) + ")을 올리고 있어요. 잠시만 기다려 주세요…" : "편지를 올리고 있어요. 잠시만 기다려 주세요…", "busy");
+      var hp = form.querySelector("#cm-website");
+      var payload = { name: name, kind: upload.kind, title: title, body: body, file: null, website: hp ? hp.value : "" };
+      var p = f ? readAsBase64(f).then(function (b64) {
+        payload.file = { name: f.name, type: f.type || "video/mp4", size: f.size, data: b64 };
+      }) : Promise.resolve();
+      p.then(function () {
+        return fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      }).then(function (res) {
+        if (!res.ok) return null;
+        return res.json();
+      }).then(function (data) {
+        if (!data || !data.ok) throw { userMessage: (data && data.error) || "" };
+        upload.busy = false;
+        upload.kind = "letter"; upload.title = ""; upload.body = ""; upload.file = null;
+        upload.msg = "✅ 올렸어요! 고맙습니다. 목록에는 잠시 뒤(1~2분) 반영돼요.";
+        upload.msgKind = "ok";
+        upload.msgUrl = safeHttp(data.fileUrl);
+        render();
+      }).catch(function (e) {
+        upload.busy = false;
+        syncBusyUi(false);
+        setFormMsg((e && e.userMessage) || "올리지 못했어요. 잠시 후 다시 시도해 주세요.", "err");
       });
     }
 

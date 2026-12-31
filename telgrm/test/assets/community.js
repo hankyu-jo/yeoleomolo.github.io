@@ -336,7 +336,8 @@
           (it.sample ? '영상 보기 (예시)' : '영상 보기') + '</span></button></div>';
       }
       if (it.sample) h += '<div class="cm-video-links"><span class="cm-linkbtn" aria-disabled="true">드라이브에서 열기</span></div>';
-      else if (url) h += '<div class="cm-video-links"><a class="cm-linkbtn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + (id ? '드라이브에서 열기 ↗' : '영상 열기 ↗') + '</a></div>';
+      else if (url) h += '<div class="cm-video-links"><a class="cm-linkbtn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + (id ? '드라이브에서 열기 ↗' : '영상 열기 ↗') + '</a></div>' +
+        (id ? '<p class="cm-video-note">방금 올린 영상은 드라이브 변환에 몇 분 걸릴 수 있어요.</p>' : '');
       return h;
     }
     function cardHtml(it) {
@@ -548,7 +549,9 @@
         if (!data || !data.ok) throw { userMessage: (data && data.error) || "" };
         upload.busy = false;
         upload.kind = "letter"; upload.title = ""; upload.body = ""; upload.file = null;
-        upload.msg = "✅ 올렸어요! 고맙습니다. 목록에는 잠시 뒤(1~2분) 반영돼요.";
+        upload.msg = f
+          ? "✅ 올렸어요! 고맙습니다. 목록에는 잠시 뒤(1~2분) 반영되고, 방금 올린 영상은 드라이브 변환에 몇 분 더 걸려요."
+          : "✅ 올렸어요! 고맙습니다. 목록에는 잠시 뒤(1~2분) 반영돼요.";
         upload.msgKind = "ok";
         upload.msgUrl = safeHttp(data.fileUrl);
         render();

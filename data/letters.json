@@ -1,9 +1,9 @@
 {
-  "uploadEndpoint": "",
+  "uploadEndpoint": "https://script.google.com/macros/s/AKfycbynb11qt4nd_nsw96CJvWFTgJhCEZ7CfZXZvSsbUqkspx5XBhmMCDU737-3y0jf1rFc/exec",
   "maxFileMb": 35,
   "dmLabel": "단무장 텔레그램 DM",
   "dmUrl": "",
-  "sheetCsvUrl": "",
+  "sheetCsvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSCzQHFB764si6SVCn0XeocIEIXVpTB2ohBUx9gTUDwFlyxt1xJXsmasqxL2i-DKsi6nuYZa91GfhlT/pub?output=csv",
   "formUrl": "",
   "samples": [
     {

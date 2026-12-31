@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>공연 의견 · 여러모로 합창단 (테스트)</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8a3b2e">
+<link rel="icon" type="image/png" href="../logo.png">
+<link rel="stylesheet" href="assets/site-nav.css">
+<link rel="stylesheet" href="assets/community.css">
+<style>
+  :root{--bg:#f7f3ec;--card:#fffdf9;--ink:#2b2622;--muted:#7a7068;--accent:#8a3b2e;--accent-soft:#f3e3dc;--line:#e6ddd1}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 18px 56px;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  h1{font-size:24px;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+  .lead{margin:0 0 18px;color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<script src="assets/site-nav.js" data-current="ideas"></script>
+<div class="wrap">
+  <h1>공연 의견</h1>
+  <p class="lead">제3회 정기공연을 더 좋게 만들 자유로운 의견을 모아요.</p>
+  <div id="community"><p class="cm-state">불러오는 중…</p></div>
+</div>
+<script src="assets/community.js"></script>
+<script>Community.init({ el: "#community", configUrl: "../../data/ideas.json", kind: "ideas" });</script>
+</body>
+</html>

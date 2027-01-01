@@ -249,7 +249,8 @@
         state.months = [cfg.defaultMonth];
         fillMonths(month);
         el("monthbar").hidden = false;
-        loadMonth(month, saved);
+        // 실제 서버 연동 시에는 빈 값으로 요청해 서버의 월말(20일) 자동 전환 기본값을 따른다.
+        loadMonth(cfg.endpoint ? "" : month, saved);
       })
       .catch(function () {
         setState("");
@@ -274,7 +275,7 @@
     el("step1").hidden = true; el("step2").hidden = true; el("step3").hidden = true; el("sumCard").hidden = true;
     el("monthbar").hidden = true;
     setState("불러오는 중…");
-    var url = cfg.endpoint + (cfg.endpoint.indexOf("?") >= 0 ? "&" : "?") + "action=init&month=" + encodeURIComponent(month);
+    var url = cfg.endpoint + (cfg.endpoint.indexOf("?") >= 0 ? "&" : "?") + "action=init" + (month ? "&month=" + encodeURIComponent(month) : "");
     fetch(url, { cache: "no-cache", redirect: "follow" })
       .then(function (r) { return r.json(); })
       .then(function (r) {

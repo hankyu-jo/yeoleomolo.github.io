@@ -1,8 +1,8 @@
-// 테스트 환경 공통 메뉴. 사용: <script src="assets/site-nav.js" data-current="notice|notes|dues"></script>
+// 테스트 환경 공통 메뉴. 사용: <script src="assets/site-nav.js" data-current="notice|notes|attendance|dues"></script>
 (function () {
   var s = document.currentScript;
   var cur = (s && s.getAttribute('data-current')) || '';
-  var tabs = [['notice', '공지사항', 'notice.html'], ['notes', '연습노트', 'notes.html'], ['dues', '회비현황 🔒', 'dues.html']];
+  var tabs = [['notice', '공지사항', 'notice.html'], ['notes', '연습노트', 'notes.html'], ['attendance', '출결조사', 'attendance.html'], ['dues', '회비현황 🔒', 'dues.html']];
   var banner = document.createElement('div');
   banner.className = 'sn-test';
   banner.innerHTML = '🧪 테스트 페이지 — 단원 공지는 <a href="../notice.html">여기</a>';
